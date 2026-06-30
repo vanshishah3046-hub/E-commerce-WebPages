@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="storeApp">
+<head>
+    <meta charset="UTF-8">
+    <title>E-Commerce App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="angular.js"></script>
+    <script src="app.js"></script>
+</head>
+
+<body ng-controller="storeCtrl">
+
+   <!--  HEADER -->
+<div class="header">
+    <div class="logo">🛒 ShopEase </div>
+
+    <input type="text" ng-model="searchText" placeholder="Search Products...">
+
+    <div class="nav">
+        <span>Account</span>
+        <span>Orders</span>
+        <span class="cart-icon">🛍 {{cartCount()}}</span>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- LEFT PRODUCTS -->
+    <div class="left">
+
+        <!-- SORT -->
+        <div class="sort-bar">
+            <span>Sort By:</span>
+            <select ng-model="sortType">
+                <option value="name">Name</option>
+                <option value="price">Price</option>
+            </select>
+        </div>
+
+            <div class="products">
+                <div class="card" ng-repeat="p in products | filter:customSearch | orderBy:sortType">
+                    <img ng-src="images/{{p.image}}">
+
+                    <h3>{{p.name}}</h3>
+                    <p>{{p.category}}</p>
+                    <p class="price">₹{{p.price}}</p>
+
+                    <p class="out" ng-show="p.stock == 0">Out of Stock</p>
+                    <p class="expensive" ng-if="p.price > 3000">🔥 Premium</p>
+
+                    <button ng-hide="p.stock == 0" ng-click="addToCart(p)">
+                        Add to Cart
+                    </button>
+
+                    <button class="wish" ng-click="addToWishlist(p)">
+                        ❤️ Wishlist
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE (Cart + Wishlist + Checkout) -->
+        <div class="right">
+
+            <!-- CART -->
+            <h2>🛍 Cart</h2>
+            <p>Total Items: {{cartCount()}}</p>
+
+           <div class="cart-item" ng-repeat="item in cart">
+
+    <div class="cart-name">
+        {{item.name}}
+        <span class="cart-price">₹{{item.price}}</span>
+    </div>
+
+    <div class="cart-controls">
+        <button class="qty-btn" ng-click="decreaseQty(item)">−</button>
+        <span class="qty-number">{{item.qty}}</span>
+        <button class="qty-btn" ng-click="increaseQty(item)">+</button>
+    </div>
+
+    <div class="cart-total">
+        ₹{{item.qty * item.price}}
+    </div>
+
+    <button class="remove-btn" ng-click="removeItem(item)">✕</button>
+
+</div>
+
+            <h3>Total: ₹{{getTotal()}}</h3>
+
+            <!-- CHECKOUT BUTTON -->
+            <button class="checkout-btn" ng-click="showCheckout = !showCheckout">
+                Proceed to Checkout
+            </button>
+
+            <!-- CHECKOUT FORM -->
+            <div class="checkout" ng-show="showCheckout">
+                <h3>Checkout</h3>
+
+                <input type="text" ng-model="user.name" placeholder="Full Name">
+                <input type="text" ng-model="user.address" placeholder="Address">
+                <input type="text" ng-model="user.phone" placeholder="Phone">
+
+                <button class="place" ng-click="placeOrder()">
+                    Place Order
+                </button>
+
+                <p class="success" ng-show="orderPlaced">
+                    ✅ Order Placed Successfully!
+                </p>
+            </div>
+
+            <hr>
+
+            <!-- WISHLIST -->
+            <h2>❤️ Wishlist</h2>
+            <ul>
+                <li ng-repeat="w in wishlist">{{w.name}}</li>
+            </ul>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
